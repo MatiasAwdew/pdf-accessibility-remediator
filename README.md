@@ -4,9 +4,13 @@ A tool I built that makes PDFs and Word documents accessible (Section 508, WCAG 
 PDF/UA-1). It fixes the repetitive problems automatically, writes alt text and table descriptions
 with AI, and leaves only the judgment calls for a person to review.
 
-**At a glance:** automated accessibility failures cut by 91% across 35 real public documents
-(396 pages) · about a minute per document · every AI decision approved by a person · 130+
-automated tests
+**Try it free at [docremediator.com](https://docremediator.com)** (no sign-up; files are deleted
+after one day).
+
+**At a glance:** tested on 379 public PDFs (3,919 pages from 138 organizations): 2% passed every
+automated check before, 55% after, and 94% once alt text is added · 97% fewer PDF/UA failures ·
+0 files made worse · 7 seconds median per file · every AI decision approved by a person ·
+300+ automated tests
 
 *The source code is private. This page shows what the tool does and the results. I'm happy to walk
 through the code or give a live demo: reach me on [LinkedIn](https://www.linkedin.com/in/matiasawdew).*
@@ -29,8 +33,9 @@ failing checks and comes out passing PAC 2026 and the Acrobat Accessibility Chec
   lists, tables (header cells, scope, summaries), links, reading order, artifacts
 - Rebuilds complex tables with multi-row headers (column and row spans, header-to-cell links)
 - Fixes fillable forms: field descriptions for screen readers, tab order, embedded fonts
-- Writes figure alt text, document titles and table summaries with Claude API, and learns from
-  the reviewer's past corrections
+- Writes figure alt text, document titles and table summaries with AI, and holds charts and
+  diagrams for a person to check (the free site uses Cloudflare Workers AI; visitors can use their
+  own Claude, ChatGPT or Gemini key)
 - Fixes fonts, metadata, language, contrast, bookmarks and tab order
 - Validates every file with veraPDF (PDF/UA-1) and reports exactly what is left
 
@@ -52,6 +57,8 @@ before downloading the final file.
 
 | Test | Result |
 |---|---|
+| **379 public PDFs** (3,919 pages from 138 government, education, health and nonprofit websites; none used during development) | Pass every automated check: 2% before, **55% after**, 94% once alt text is added. PDF/UA failures 575,488 -> 19,662 (97% fewer). 0 files made worse, 0 failed to process, 7 s median per file |
+| Random 30 of the passing files, checked by hand | 0 PDF/UA failures in PAC 2026, 0 failed rules in Acrobat's Full Check, read with NVDA |
 | **35 real public documents** (396 pages: agendas, county reports, IRS forms) | Automated accessibility failures cut by 91% (1,386 -> 123), typically about a minute per document, 0 crashes, no lost content |
 | Demo report (9 pages, auto-tagged by Acrobat) | 55 failing checks before; passes PAC 2026 and the Acrobat Accessibility Checker after review |
 | Sample report, Word version | Fails 9 checks before; passes Word's checker rules + HHS 508 after |
@@ -59,7 +66,7 @@ before downloading the final file.
 | Unusual Word files (Apache POI test suite: forms, charts, nested tables, old Word formats) | 0 crashes; anything that needs a person is flagged with the reason |
 | Synthetic stress test (untagged, scanned, complex tables, forms, broken files) | Failing checks cut by 91% (89 -> 8); broken files refused with a clear reason, 0 crashes |
 | Real documents I remediated with it | Pass the Acrobat Accessibility Checker and PAC 2026 |
-| Automated tests | 130+ |
+| Automated tests | 300+ |
 
 ## Try it yourself
 
@@ -111,15 +118,16 @@ tool flags those for a person instead.
 
 ## How it works
 
-1. Upload a PDF or Word file in the web app (or run it from the command line on a whole folder).
-2. The tool fixes what it can, asks Claude for alt text and descriptions, and validates the result.
+1. Upload a PDF or Word file at [docremediator.com](https://docremediator.com) (or run it from the
+   command line on a whole folder).
+2. The tool fixes what it can, asks AI for alt text and descriptions, and validates the result.
 3. A person reviews the judgment calls, clicks **Apply my decisions**, and downloads the file.
 4. A report lists what was fixed, what was reviewed, and anything that still needs manual work.
 
 ## Built with
 
 Python, pikepdf, pdfplumber, PyMuPDF, fontTools, python-docx / lxml, Flask,
-veraPDF, Tesseract OCR, Docker, and Windows UI Automation (to run Word's own
+veraPDF, Tesseract OCR, Docker, Google Cloud Run, Cloudflare, and Windows UI Automation (to run Word's own
 Accessibility Checker).
 
 ---
