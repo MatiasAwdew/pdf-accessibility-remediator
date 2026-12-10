@@ -1,6 +1,6 @@
 # Document Accessibility Remediator
 
-A tool I built that makes PDFs and Word documents accessible (Section 508, WCAG 2.1/2.2 AA,
+A tool we built that makes PDFs, Word documents and PowerPoint files accessible (Section 508, WCAG 2.1/2.2 AA,
 PDF/UA-1). It fixes the repetitive problems automatically, writes alt text and table descriptions
 with AI, and leaves only the judgment calls for a person to review.
 
@@ -12,8 +12,8 @@ automated check before, 55% after, and 94% once alt text is added · 97% fewer P
 0 files made worse · 7 seconds median per file · every AI decision approved by a person ·
 300+ automated tests
 
-*The source code is private. This page shows what the tool does and the results. I'm happy to walk
-through the code or give a live demo: reach me on [LinkedIn](https://www.linkedin.com/in/matiasawdew).*
+*The source code is private. This page shows what the tool does and the results. We're happy to walk
+through the code or give a live demo: reach Matias on [LinkedIn](https://www.linkedin.com/in/matiasawdew).*
 
 ## Demo
 
@@ -34,10 +34,17 @@ failing checks and comes out passing PAC 2026 and the Acrobat Accessibility Chec
 - Rebuilds complex tables with multi-row headers (column and row spans, header-to-cell links)
 - Fixes fillable forms: field descriptions for screen readers, tab order, embedded fonts
 - Writes figure alt text, document titles and table summaries with AI, and holds charts and
-  diagrams for a person to check (the free site uses Cloudflare Workers AI; visitors can use their
-  own Claude, ChatGPT or Gemini key)
+  diagrams for a person to check (visitors can also connect their own Claude, ChatGPT or Gemini key)
 - Fixes fonts, metadata, language, contrast, bookmarks and tab order
 - Validates every file with veraPDF (PDF/UA-1) and reports exactly what is left
+- **Tag editor:** a person can fix the tag tree, reading order and tables directly in the browser
+- **Evidence report:** a downloadable Report PDF compares the original and the fixed file rule by
+  rule, labels each remaining issue with its WCAG 2.1 AA criterion, and marks which ones affect
+  screen reader users
+
+**PowerPoint (.pptx)**
+- Fixes slide titles, reading order, alt text, table headers, link text and the document title and
+  language, and checks the result against PowerPoint's Accessibility Checker rules
 
 **Word documents (.docx)**
 - Turns bold "fake" headings into real heading styles, typed bullets into real lists, and
@@ -65,8 +72,10 @@ before downloading the final file.
 | Sample report, untagged PDF | Fails 11 PDF/UA checks before; passes veraPDF PDF/UA-1 after |
 | Unusual Word files (Apache POI test suite: forms, charts, nested tables, old Word formats) | 0 crashes; anything that needs a person is flagged with the reason |
 | Synthetic stress test (untagged, scanned, complex tables, forms, broken files) | Failing checks cut by 91% (89 -> 8); broken files refused with a clear reason, 0 crashes |
-| Real documents I remediated with it | Pass the Acrobat Accessibility Checker and PAC 2026 |
-| Automated tests | 300+ |
+| Real documents we remediated with it | Pass the Acrobat Accessibility Checker and PAC 2026 |
+| **200 more public PDFs** (half of them the kind of federal, state, university and health documents remediation vendors handle) | 98% pass every automated check or need only alt text |
+| Screen reader checks | Fixed files read with NVDA and JAWS in Acrobat |
+| Automated tests | 530+ |
 
 ## Try it yourself
 
@@ -103,22 +112,22 @@ tool flags those for a person instead.
 
 - **Catching what validators miss.** Testing on real documents showed that text a screen
   reader hears could run words together ("CALIFORNIALEGISLATURE") while the file still passed
-  veraPDF. I fixed the cause and added a check that compares what a screen reader hears with
-  the visible text on every file.
-- **Complex tables.** Tables with multi-row headers are rebuilt with column and row spans and
-  explicit header-to-cell links, so a screen reader announces the right headers for each cell.
-- **Government forms.** For fillable forms like IRS forms, field descriptions are pulled from
-  the form's own data, and checkbox symbols are redrawn so every font is embedded.
-- **Scanned pages.** Local OCR (Tesseract) adds a searchable, screen-readable text layer and
-  flags low-confidence words for review.
-- **Speed and reliability.** AI requests run in parallel, and if the connection drops the
-  tool stops cleanly instead of failing every figure.
+  veraPDF. We fixed the cause and now check every file for it.
+- **Complex tables.** Tables with multi-row headers are rebuilt so a screen reader announces the
+  right headers for each cell.
+- **Government forms.** Fillable forms like IRS forms get field descriptions a screen reader can
+  announce, and pass font checks.
+- **Scanned pages.** OCR adds a searchable, screen-readable text layer and flags uncertain words
+  for review.
+- **Speed and reliability.** Most files finish in seconds, and if a connection drops the tool stops
+  cleanly instead of producing a half-fixed file.
 - **An accessible app.** The web app itself is built to WCAG 2.2 AA and tested with axe-core,
-  keyboard-only use, and the NVDA screen reader.
+  keyboard-only use, and the NVDA and JAWS screen readers. Visitors can delete their file
+  from the server right after downloading it.
 
 ## How it works
 
-1. Upload a PDF or Word file at [docremediator.com](https://docremediator.com) (or run it from the
+1. Upload a PDF, Word or PowerPoint file at [docremediator.com](https://docremediator.com) (or run it from the
    command line on a whole folder).
 2. The tool fixes what it can, asks AI for alt text and descriptions, and validates the result.
 3. A person reviews the judgment calls, clicks **Apply my decisions**, and downloads the file.
@@ -126,11 +135,9 @@ tool flags those for a person instead.
 
 ## Built with
 
-Python, pikepdf, pdfplumber, PyMuPDF, fontTools, python-docx / lxml, Flask,
-veraPDF, Tesseract OCR, Docker, Google Cloud Run, Cloudflare, and Windows UI Automation (to run Word's own
-Accessibility Checker).
+Python, veraPDF for independent PDF/UA validation, and Google Cloud Run.
 
 ---
 
-Built by Matias Awdew. The sample and demo reports are fictional.
+Built by Matias Awdew and team. The sample and demo reports are fictional.
 © 2026 Matias Awdew. All rights reserved.
